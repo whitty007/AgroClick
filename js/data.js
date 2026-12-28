@@ -92,6 +92,51 @@ function hasKnownItemQuantity(item){
   return item && item.quantity !== null && item.quantity !== undefined &&
     item.quantity !== "" && Number.isFinite(Number(item.quantity)) && Number(item.quantity) >= 0;
 }
+function applyDefaultStockToMissingItems(shops){
+  if(!Array.isArray(shops)) return shops;
+  let changed = false;
+  for(const shop of shops){
+    if(!shop || !Array.isArray(shop.items)) continue;
+    for(const item of shop.items){
+      if(!item) continue;
+      if(item.quantity === null || item.quantity === undefined || item.quantity === ""){
+        item.quantity = 10;
+        changed = true;
+      }
+    }
+  }
+  if(changed) _write(LS.SHOPS, shops);
+  return shops;
+}
+function isCartQuantityWithinStock(item, quantity){
+  const requested = Number(quantity);
+  return Boolean(item && !item.outOfStock && Number.isFinite(requested) && requested > 0 &&
+    hasKnownItemQuantity(item) && requested <= Number(item.quantity));
+}
+function calculateOrderBill(subtotal){
+  const productTotal = Math.round((Number(subtotal) + Number.EPSILON) * 100) / 100;
+  const convenienceFee = productTotal <= 0 ? 0
+    : productTotal < 200 ? 7
+    : productTotal < 500 ? 15
+    : productTotal <= 1000 ? 30
+    : 40;
+  const deliveryPartnerFee = 5;
+  return {
+    productTotal,
+    convenienceFee,
+    deliveryPartnerFee,
+    total: Math.round((productTotal + convenienceFee + deliveryPartnerFee + Number.EPSILON) * 100) / 100,
+  };
+}
+function getShopCartStockIssue(shopId){
+  const shop = DB.getShop(shopId);
+  const shopCart = DB.getCart()[shopId] || {};
+  if(!shop) return true;
+  return Object.entries(shopCart).some(([itemId, quantity])=>{
+    const item = shop.items.find(entry=>entry.id===itemId);
+    return !isCartQuantityWithinStock(item, quantity);
+  });
+}
 
 function _queueRemoteSync(){
   if (typeof window === "undefined") return;
@@ -223,26 +268,15 @@ const DB = {
   },
 
   /* ---- shops ---- */
-  getShops(){ return _read(LS.SHOPS, []); },
+  getShops(){ return applyDefaultStockToMissingItems(_read(LS.SHOPS, [])); },
   getShop(id){ return this.getShops().find(s => s.id === id) || null; },
-  getShopByOwner(mobile){ return this.getShops().find(s => s.ownerMobile === mobile) || null; },
-  saveShops(shops){ _write(LS.SHOPS, shops); _queueRemoteSync(); },
-  saveShop(shop){
+  addShopReview(shopId, review){
     const shops = this.getShops();
-    const i = shops.findIndex(s => s.id === shop.id);
-    if(i>-1) shops[i] = shop; else shops.push(shop);
-    this.saveShops(shops);
-  },
-  removeShop(shopId){
-    const shops = this.getShops().filter(s => s.id !== shopId);
-    this.saveShops(shops);
-
-    const orders = this.getOrders().filter(o => o.shopId !== shopId);
-    this.saveOrders(orders);
-
-    const cart = this.getCart();
-    delete cart[shopId];
-    this.saveCart(cart);
+    const shop = shops.find(entry => entry.id === shopId);
+    if(!shop) return false;
+    shop.reviews = Array.isArray(shop.reviews) ? shop.reviews : [];
+    shop.reviews.push(review);
+    saveMarketplaceShops(shops);
     return true;
   },
 
@@ -254,32 +288,30 @@ const DB = {
     orders.unshift(order);
     this.saveOrders(orders);
   },
-  updateOrder(orderId, updates){
-    const orders = this.getOrders();
-    const order = orders.find(o => o.id === orderId);
-    if(!order) return null;
-    Object.assign(order, updates);
-    this.saveOrders(orders);
-    return order;
-  },
   ordersForCustomer(mobile){ return this.getOrders().filter(o => o.customerMobile === mobile); },
-  ordersForShop(shopId){ return this.getOrders().filter(o => o.shopId === shopId); },
 
   /* ---- cart ---- (cart is per-browser, grouped by shopId) */
   getCart(){ return _read(LS.CART, {}); },
   saveCart(cart){ _write(LS.CART, cart); _queueRemoteSync(); },
   addToCart(shopId, itemId){
     const cart = this.getCart();
-    if(!cart[shopId]) cart[shopId] = {};
-    cart[shopId][itemId] = (cart[shopId][itemId] || 0) + 1;
-    this.saveCart(cart);
+    const current = (cart[shopId] && cart[shopId][itemId]) || 0;
+    return this.setCartQty(shopId, itemId, current + 1);
   },
   setCartQty(shopId, itemId, qty){
     const cart = this.getCart();
+    const requested = Number(qty);
+    if(!Number.isFinite(requested)) return false;
+    if(requested > 0){
+      const shop = this.getShop(shopId);
+      const item = shop && shop.items.find(entry=>entry.id===itemId);
+      if(!isCartQuantityWithinStock(item, requested)) return false;
+    }
     if(!cart[shopId]) cart[shopId] = {};
-    if(qty <= 0){ delete cart[shopId][itemId]; if(Object.keys(cart[shopId]).length===0) delete cart[shopId]; }
-    else cart[shopId][itemId] = qty;
+    if(requested <= 0){ delete cart[shopId][itemId]; if(Object.keys(cart[shopId]).length===0) delete cart[shopId]; }
+    else cart[shopId][itemId] = requested;
     this.saveCart(cart);
+    return true;
   },
   clearShopCart(shopId){
     const cart = this.getCart();
@@ -325,9 +357,12 @@ function shopRating(shop){
   return Math.round(avg*10)/10;
 }
 
-/* ---------- one-time demo seed so the site isn't empty on first run ----------
-   Clearly-labelled sample shops only — delete them any time from
-   Manage My Shop, or wipe everything with localStorage.clear(). */
+function saveMarketplaceShops(shops){
+  _write(LS.SHOPS, shops);
+  _queueRemoteSync();
+}
+
+/* ---------- one-time demo seed so the site isn't empty on first run ---------- */
 function seedDemoDataIfEmpty(){
   if(DB.getShops().length > 0) return;
   const demoShops = [
@@ -350,7 +385,7 @@ function seedDemoDataIfEmpty(){
       reviews:[],
     },
   ];
-  DB.saveShops(demoShops);
+  saveMarketplaceShops(demoShops);
 }
 
 document.addEventListener("DOMContentLoaded", async ()=>{

@@ -223,7 +223,7 @@ function onSubmitName(e){
     return;
   }
   document.getElementById("nameError").style.display = "none";
-  const existing = DB.getUser(_pendingMobile) || { mobile:_pendingMobile, kyc:{ verified:false } };
+  const existing = DB.getUser(_pendingMobile) || { mobile:_pendingMobile };
   existing.name = name;
   DB.saveUser(existing);
   DB.setSession(_pendingMobile);

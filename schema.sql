@@ -8,16 +8,11 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE TABLE IF NOT EXISTS users (
     mobile VARCHAR(15) PRIMARY KEY,
     name VARCHAR(100),
-    is_owner BOOLEAN DEFAULT FALSE,
-    is_premium BOOLEAN DEFAULT FALSE,
-    kyc_verified BOOLEAN DEFAULT FALSE,
-    aadhar VARCHAR(12),
-    bank_account VARCHAR(20),
-    ifsc VARCHAR(11),
     location VARCHAR(100),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Existing databases may retain legacy seller/KYC columns; this schema does not remove stored data.
 
 -- 2. Shops Table
 CREATE TABLE IF NOT EXISTS shops (
@@ -38,13 +33,15 @@ CREATE TABLE IF NOT EXISTS shop_items (
     price NUMERIC(10, 2) NOT NULL,
     description TEXT,
     category VARCHAR(80),
-    quantity NUMERIC(10, 2),
+    quantity NUMERIC(10, 2) DEFAULT 10,
     out_of_stock BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
 ALTER TABLE shop_items ADD COLUMN IF NOT EXISTS category VARCHAR(80);
-ALTER TABLE shop_items ADD COLUMN IF NOT EXISTS quantity NUMERIC(10, 2);
+ALTER TABLE shop_items ADD COLUMN IF NOT EXISTS quantity NUMERIC(10, 2) DEFAULT 10;
+ALTER TABLE shop_items ALTER COLUMN quantity SET DEFAULT 10;
+UPDATE shop_items SET quantity = 10 WHERE quantity IS NULL;
 
 -- 4. Shop Reviews Table
 CREATE TABLE IF NOT EXISTS shop_reviews (
@@ -64,12 +61,19 @@ CREATE TABLE IF NOT EXISTS orders (
     shop_id VARCHAR(50) REFERENCES shops(id) ON DELETE CASCADE,
     shop_name VARCHAR(150) NOT NULL,
     total NUMERIC(10, 2) NOT NULL,
+    product_total NUMERIC(10, 2),
+    convenience_fee NUMERIC(10, 2),
+    delivery_partner_fee NUMERIC(10, 2),
     location VARCHAR(100) NOT NULL,
     status VARCHAR(30) DEFAULT 'Placed',
     payment_method VARCHAR(50) DEFAULT 'Razorpay',
     payment_id VARCHAR(100),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS product_total NUMERIC(10, 2);
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS convenience_fee NUMERIC(10, 2);
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_partner_fee NUMERIC(10, 2);
 
 -- 6. Order Line Items Table
 CREATE TABLE IF NOT EXISTS order_items (

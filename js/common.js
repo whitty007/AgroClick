@@ -49,18 +49,8 @@ function harvestStripSVG(){
   </svg>`;
 }
 
-function applyPremiumTheme(){
-  const user = DB.getCurrentUser();
-  if(user && user.isPremium){
-    document.body.classList.add("theme-premium");
-  } else {
-    document.body.classList.remove("theme-premium");
-  }
-}
-
 /* ---------- navbar ---------- */
 function renderNavbar(){
-  applyPremiumTheme();
   const mount = document.getElementById("navbar");
   if(!mount) return;
   const user = DB.getCurrentUser();
@@ -96,10 +86,6 @@ function renderNavbar(){
         </div>
         ${user
           ? `
-            ${user.isPremium
-              ? `<span class="premium-badge-chip" title="${lang==='ta'?'அக்ரோகிளிக் பிரீமியம் கணக்கு':'AgroClick Premium Member'}">👑 Premium</span>`
-              : `<button type="button" class="btn-upgrade-nav" id="navUpgradeBtn" title="${lang==='ta'?'பிரீமியத்திற்கு மேம்படுத்து':'Upgrade to Premium'}">⭐ Upgrade</button>`
-            }
             <div class="nav-user" id="navUserChip" title="${t('nav_logout')}"><span class="dot"></span><span>${escapeHtml(user.name)}</span></div>`
           : `<a href="login.html" class="btn-nav-login" data-i18n="nav_login">Login</a>`
         }
@@ -119,16 +105,8 @@ function renderNavbar(){
     btn.addEventListener("click", ()=>{
       setLanguage(btn.getAttribute("data-lang"));
       renderNavbar(); // rebuild so option labels / chip text refresh
-      renderManageShopFab();
     });
   });
-
-  const upgradeBtn = document.getElementById("navUpgradeBtn");
-  if(upgradeBtn && user){
-    upgradeBtn.addEventListener("click", ()=>{
-      triggerGlobalPremiumModal(user);
-    });
-  }
 
   const chip = document.getElementById("navUserChip");
   if(chip){
@@ -140,48 +118,6 @@ function renderNavbar(){
       }
     });
   }
-}
-
-function triggerGlobalPremiumModal(user){
-  if(!user){
-    location.href = "login.html?redirect=premium.html";
-    return;
-  }
-  const isPremiumPage = window.location.pathname.endsWith("premium.html") ||
-                        window.location.pathname.endsWith("premium") ||
-                        window.location.href.includes("premium");
-  if(isPremiumPage){
-    const lang = getLang();
-    const text = lang === 'ta'
-      ? 'அக்ரோகிளிக் பிரீமியம் விற்பனையாளர் திட்டம் (₹499/ஆண்டு)\n\nவரம்பற்ற கடைகளை உருவாக்கவும், சிறந்த தேடல் பலன்களைப் பெறவும் இப்போது பிரீமியத்திற்கு மேம்படுத்த விரும்புகிறீர்களா?'
-      : 'Activate AgroClick Premium Seller Plan (₹499/year) to unlock unlimited farm shops, #1 search placement, and zero commission across Tamil Nadu!';
-    if (confirm(text)){
-      user.isPremium = true;
-      DB.saveUser(user);
-      toast(lang==='ta' ? "பிரீமியம் திட்டம் இயக்கப்பட்டது! 👑" : "Premium Plan Activated! 👑", "success");
-      setTimeout(() => { location.reload(); }, 1200);
-    }
-  } else {
-    location.href = "premium.html";
-  }
-}
-
-
-
-/* ---------- "Manage My Shop" floating button (bottom-left) ---------- */
-function renderManageShopFab(){
-  let fab = document.getElementById("manageShopFab");
-  const user = DB.getCurrentUser();
-  const shop = user ? DB.getShopByOwner(user.mobile) : null;
-  if(!fab){
-    fab = document.createElement("a");
-    fab.id = "manageShopFab";
-    fab.className = "manage-shop-fab";
-    document.body.appendChild(fab);
-  }
-  fab.href = "manage-shop.html";
-  fab.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg> <span data-i18n="btn_manage_shop">${t('btn_manage_shop')}</span>`;
-  fab.classList.toggle("show", !!shop && !location.pathname.endsWith("manage-shop.html"));
 }
 
 /* ---------- footer ---------- */
@@ -224,7 +160,6 @@ document.addEventListener("DOMContentLoaded", ()=>{
   seedDemoDataIfEmpty();
   renderNavbar();
   renderFooter();
-  renderManageShopFab();
   applyI18n(document);
   if(window.mountChatbot) window.mountChatbot();
   if(window.mountVoiceAssistant) window.mountVoiceAssistant();

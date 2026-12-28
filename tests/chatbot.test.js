@@ -229,6 +229,22 @@ test("voice assistant waits for its prompt, shows the transcript, and handles it
   assert.equal(navigation.response, "Opening shops.");
 });
 
+test("voice assistant does not expose seller pages or management actions", () => {
+  const { context } = createVoiceAssistantHarness();
+
+  assert.equal(context.validateClientVoiceIntent({ action: "navigate", page: "seller" }).page, null);
+  assert.equal(context.validateClientVoiceIntent({ action: "manage_stock" }), null);
+  assert.equal(context.validateClientVoiceIntent({ action: "mark_delivered" }), null);
+
+  const sellerRequest = context.parseVoiceIntentLocally("open manage shop");
+  assert.equal(sellerRequest.action, "unknown");
+  assert.match(sellerRequest.reply, /customers/i);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(context.parseVoiceIntentLocally("open shops"))),
+    { action: "navigate", page: "shops" },
+  );
+});
+
 test("retries speech recognition without phrase hints when the browser rejects them", () => {
   const { context, recognitions } = createVoiceAssistantHarness();
 
@@ -253,12 +269,12 @@ test("voice assistant listens for one spoken request without wake-word mode", ()
   assert.equal(context.extractVoiceWakeCommand, undefined);
 });
 
-test("a spoken product name starts a quantity prompt without requiring an order keyword", async () => {
-  const { context, recognitions, utterances } = createVoiceAssistantHarness();
+test("a spoken product name asks for order quantity when none was specified", async () => {
+  const { context, cartChanges, utterances } = createVoiceAssistantHarness();
 
-  await context.handleVoiceAssistantText("tomato");
+  context.startVoiceOrder("Tomato");
 
-  assert.equal(recognitions.length, 1);
+  assert.deepEqual(cartChanges, []);
   assert.match(utterances.at(-1).text, /How many kilograms of Tomato/);
 });
 
@@ -317,6 +333,25 @@ test("asks which shop to order from when a product has multiple listings", () =>
   });
 
   assert.deepEqual(cartChanges, [["shop-2", "item-2", 2]]);
+});
+
+test("asks for the order quantity when voice order omits it", () => {
+  const { context, cartChanges, utterances } = createVoiceAssistantHarness();
+
+  context.startVoiceOrder("Tomato");
+
+  assert.deepEqual(cartChanges, []);
+  assert.match(utterances.at(-1).text, /How many kilograms of Tomato/);
+});
+
+test("voice order quantity cannot exceed recorded stock", () => {
+  const { context, cartChanges, utterances, products } = createVoiceAssistantHarness();
+  products[0].quantity = 8;
+
+  context.startVoiceOrder("Tomato", 10);
+
+  assert.deepEqual(cartChanges, []);
+  assert.match(utterances.at(-1).text, /Only 8\s+of Tomato/);
 });
 
 test("quantity parser accepts spoken English and Tamil number words", () => {

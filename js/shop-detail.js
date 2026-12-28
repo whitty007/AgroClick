@@ -9,6 +9,11 @@ function initShopDetailPage(){
   _detailShopId = params.get("shopId");
   const shop = DB.getShop(_detailShopId);
   if(!shop){
+    toast(getLang()==='ta' ? "கடையை கண்டறிய முடியவில்லை" : "The shop could not be found", "error");
+    return;
+  }
+  shop.reviews = Array.isArray(shop.reviews) ? shop.reviews : [];
+  if(!shop){
     location.href = "shops.html";
     return;
   }
@@ -83,7 +88,11 @@ function onAddToCart(itemId, btnEl){
     toast(t('out_of_stock'), "warning");
     return;
   }
-  DB.addToCart(_detailShopId, itemId);
+  if(!DB.addToCart(_detailShopId, itemId)){
+    toast(t('cart_stock_changed'), "warning");
+    renderShopItems(DB.getShop(_detailShopId));
+    return;
+  }
   toast(getLang()==='ta' ? "கார்ட்டில் சேர்க்கப்பட்டது" : "Added to cart", "success");
   renderShopItems(DB.getShop(_detailShopId));
   updateCartFab();
@@ -124,8 +133,17 @@ function onSubmitReview(e){
     return;
   }
   const shop = DB.getShop(_detailShopId);
-  shop.reviews.push({ id:newId("rev"), customer:user.name, rating, comment, date:Date.now() });
-  DB.saveShop(shop);
+  if(!shop){
+    toast(getLang()==='ta' ? "கடையை கண்டறிய முடியவில்லை" : "The shop could not be found", "error");
+    return;
+  }
+  shop.reviews = Array.isArray(shop.reviews) ? shop.reviews : [];
+  const review = { id:newId("rev"), customer:user.name, rating, comment, date:Date.now() };
+  if(!DB.addShopReview(_detailShopId, review)){
+    toast(getLang()==='ta' ? "கடையை கண்டறிய முடியவில்லை" : "The shop could not be found", "error");
+    return;
+  }
+  shop.reviews.push(review);
   document.getElementById("reviewForm").reset();
   renderShopHeader(shop);
   renderShopReviews(shop);

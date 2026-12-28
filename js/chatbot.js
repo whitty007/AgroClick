@@ -6,8 +6,12 @@
 const CHAT_RULES = [
   // Greetings
   { keywords: ["hello", "hi ", "hey", "vanakkam", "namaste", "vanakam", "good morning", "good evening", "good afternoon"],
-    en: "Vanakkam! Welcome to AgroClick. I can help you with ordering, selling, payments, delivery, and more. What would you like to know?",
-    ta: "வணக்கம்! AgroClick-க்கு வரவேற்கிறோம். ஆர்டர், விற்பனை, கட்டணம், டெலிவரி மற்றும் பலவற்றில் உங்களுக்கு உதவ முடியும். என்ன தெரிந்து கொள்ள விரும்புகிறீர்கள்?" },
+    en: "Vanakkam! Welcome to AgroClick. I can help you browse products, place orders, check payments, and track your orders. What would you like to know?",
+    ta: "வணக்கம்! AgroClick-க்கு வரவேற்கிறோம். பொருட்களைப் பார்ப்பது, ஆர்டர் செய்வது, கட்டணம் மற்றும் ஆர்டர் நிலையை அறிய உதவ முடியும். என்ன தெரிந்து கொள்ள விரும்புகிறீர்கள்?" },
+
+  { keywords: ["become seller", "become a seller", "start selling", "sell my crops", "shop owner", "seller registration", "manage shop", "my shop", "shop dashboard", "farmer dashboard", "i am a farmer", "i am a seller", "விற்பனையாளராக", "கடை உரிமையாளர்", "விவசாயியாக"],
+    en: "This AgroClick website is for customers to browse and order produce. Farmer and shop-management tools are not available here.",
+    ta: "இந்த AgroClick இணையதளம் வாடிக்கையாளர்கள் பொருட்களைப் பார்த்து ஆர்டர் செய்வதற்கானது. விவசாயி மற்றும் கடை மேலாண்மை கருவிகள் இங்கு கிடைக்காது." },
 
   // How to order
   { keywords: ["order", "buy", "purchase", "how to order", "how do i order", "place order"],
@@ -18,11 +22,6 @@ const CHAT_RULES = [
   { keywords: ["cart", "view cart", "my cart", "checkout"],
     en: "To view your cart, click the cart button that appears when you add items. You can adjust quantities with +/- and proceed to pay. If the cart is empty, visit a shop first!",
     ta: "உங்கள் கார்ட்டைப் பார்க்க, பொருட்களைச் சேர்க்கும் போது தோன்றும் கார்ட் பொத்தானைக் கிளிக் செய்யுங்கள். +/- மூலம் அளவுகளை மாற்றலாம்." },
-
-  // Seller / Become shop owner
-  { keywords: ["seller", "sell", "become seller", "shop owner", "register shop", "farmer", "i am a farmer", "start selling", "sell my crops"],
-    en: "To start a shop:\n1. Log in with your mobile number\n2. Click 'Become a Shop Owner' on the homepage\n3. Complete the details requested in the seller form\n4. Create your shop and add crop listings.\n\nThis demo does not verify KYC or execute seller payouts.",
-    ta: "விற்பனையாளராக:\n1. உங்கள் மொபைல் எண்ணில் உள்நுழையவும்\n2. முகப்புப் பக்கத்தில் 'கடை உரிமையாளராக ஆகுங்கள்' என்பதைக் கிளிக் செய்யுங்கள்\n3. ஒரு முறை சரிபார்ப்பை முடிக்கவும்\n4. உங்கள் கடையை உருவாக்கி பயிர்களைச் சேர்க்கத் தொடங்குங்கள்!" },
 
   // Payment
   { keywords: ["payment", "pay", "upi", "card", "netbanking", "razorpay", "money", "how to pay"],
@@ -81,18 +80,13 @@ const CHAT_RULES = [
 
   // Stock
   { keywords: ["stock", "available", "out of stock", "availability", "sold out"],
-    en: "Each item on AgroClick shows its stock status. Items marked 'Out of stock' are temporarily unavailable. Browse other shops for similar products, or check back later when the farmer restocks!",
+    en: "Each item on AgroClick shows its stock status. Items marked 'Out of stock' are temporarily unavailable. Browse other shops for similar products, or check back later.",
     ta: "AgroClick-ல் உள்ள ஒவ்வொரு பொருளும் கையிருப்பு நிலையைக் காட்டுகிறது. 'கையிருப்பு இல்லை' எனக் குறிக்கப்பட்ட பொருட்கள் தற்காலிகமாக கிடைக்கவில்லை." },
 
   // Product categories
   { keywords: ["vegetable", "vegetables", "fruit", "fruits", "rice", "spice", "spices", "tomato", "banana", "onion", "turmeric", "chili"],
     en: "AgroClick offers a wide variety:\n- Vegetables: tomato, onion, brinjal, capsicum, etc.\n- Fruits: banana, mango, etc.\n- Rice: Ponni, Sona Masoori, etc.\n- Spices: turmeric, chili, etc.\n\nBrowse our shops to see what's available!",
     ta: "AgroClick பலவகையான பொருட்களை வழங்குகிறது:\n- காய்கறிகள்: தக்காளி, வெங்காயம், கத்திரிக்காய்\n- பழங்கள்: வாழைப்பழம், மாம்பழம்\n- அரிசி: பொன்னி, சோனா மசூரி\n- மசாலா: மஞ்சள், மிளகாய்" },
-
-  // Manage shop
-  { keywords: ["manage shop", "add item", "my shop", "shop dashboard", "inventory", "manage items"],
-    en: "To manage your shop, click the 'Manage My Shop' button (bottom-left) when logged in. From there you can:\n- Add new items\n- Toggle stock status\n- View incoming orders\n- Read customer reviews",
-    ta: "உங்கள் கடையை நிர்வகிக்க, உள்நுழைந்ததும் 'எனது கடையை நிர்வகி' பொத்தானைக் கிளிக் செய்யுங்கள்." },
 
   // My orders
   { keywords: ["my order", "order status", "track order", "where is my order", "order history"],
@@ -116,8 +110,8 @@ const CHAT_RULES = [
 
   // Help
   { keywords: ["help me", "i need help", "assist", "assist me"],
-    en: "I can help you with:\n- How to order farm-fresh produce\n- Becoming a seller/farmer on AgroClick\n- Payment options (UPI, cards, netbanking)\n- Delivery and pickup information\n- Shop location and browsing\n- Account and login issues\n\nJust ask about any of these!",
-    ta: "நான் உங்களுக்கு உதவ முடியும்:\n- பண்ணை பொருட்களை எப்படி ஆர்டர் செய்வது\n- AgroClick-ல் விற்பனையாளராக எப்படி ஆவது\n- கட்டண விருப்பங்கள்\n- டெலிவரி மற்றும் பிக்அப் தகவல்\n- கடை இருப்பிடம் மற்றும் உலாவல்" },
+    en: "I can help you browse produce, search shops, place an order, understand payment options, check delivery information, and manage your customer account.\n\nJust ask about any of these!",
+    ta: "நான் உங்களுக்கு உதவ முடியும்:\n- பண்ணை பொருட்களை ஆர்டர் செய்வது\n- கட்டண விருப்பங்கள்\n- டெலிவரி மற்றும் பிக்அப் தகவல்\n- கடை இருப்பிடம் மற்றும் பொருட்களைப் பார்ப்பது\n- கணக்கு மற்றும் உள்நுழைவு சிக்கல்கள்" },
 ];
 
 /* =========================================================
@@ -169,9 +163,6 @@ const VOICE_PAGE_TARGETS = Object.freeze({
   cart: "cart.html",
   orders: "my-orders.html",
   login: "login.html",
-  seller: "become-shop-owner.html",
-  manage_shop: "manage-shop.html",
-  premium: "premium.html",
 });
 
 function getVoiceRecognitionTranscript(results) {
@@ -339,14 +330,6 @@ function startVoiceAssistantPrompt(promptText, pendingAction, payload = {}, opti
       handleVoiceRemoveConfirmation(transcript, payload);
       return;
     }
-    if (pendingAction === "stock-confirm") {
-      handleVoiceStockConfirmation(transcript, payload);
-      return;
-    }
-    if (pendingAction === "delivery-confirm") {
-      handleVoiceDeliveryConfirmation(transcript, payload);
-      return;
-    }
     if (pendingAction === "logout-confirm") {
       handleVoiceLogoutConfirmation(transcript);
       return;
@@ -476,7 +459,8 @@ function getCartShopSummary(shopId) {
   return {
     shop,
     lines,
-    total: lines.reduce((sum, line) => sum + Number(line.item.price) * line.quantity, 0),
+    subtotal: lines.reduce((sum, line) => sum + Number(line.item.price) * line.quantity, 0),
+    bill: calculateOrderBill(lines.reduce((sum, line) => sum + Number(line.item.price) * line.quantity, 0)),
   };
 }
 
@@ -493,13 +477,16 @@ function beginVoiceCheckout() {
   }
   const items = summary.lines.map(line => `${line.item.name} ${line.quantity} kg`).join(", ");
   const hasOtherShops = shopIds.length > 1;
+  const billDetails = getLang() === "ta"
+    ? `பொருட்களின் தொகை ${summary.bill.productTotal} ரூபாய். வசதிக் கட்டணம் ${summary.bill.convenienceFee} ரூபாய். டெலிவரி கூட்டாளர் கட்டணம் ${summary.bill.deliveryPartnerFee} ரூபாய். மொத்தம் ${summary.bill.total} ரூபாய்.`
+    : `Products total ${summary.bill.productTotal} rupees. Convenience fee ${summary.bill.convenienceFee} rupees. Delivery partner fee ${summary.bill.deliveryPartnerFee} rupees. Grand total ${summary.bill.total} rupees.`;
   const prompt = getLang() === "ta"
-    ? `${items}. மொத்தம் ${summary.total} ரூபாய். ${hasOtherShops ? "இந்த உறுதிப்படுத்தல் இந்த கடைக்கு மட்டும் பொருந்தும். " : ""}${summary.shop.name} கடையிலிருந்து ஆர்டர் செய்யவா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.`
-    : `${items}. The total is ${summary.total} rupees. ${hasOtherShops ? "This confirmation applies to this shop only. " : ""}Do you want to order from ${summary.shop.name}? Say yes or no.`;
+    ? `${items}. ${billDetails} ${hasOtherShops ? "இந்த உறுதிப்படுத்தல் இந்த கடைக்கு மட்டும் பொருந்தும். " : ""}${summary.shop.name} கடையிலிருந்து ஆர்டர் செய்யவா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.`
+    : `${items}. ${billDetails} ${hasOtherShops ? "This confirmation applies to this shop only. " : ""}Do you want to order from ${summary.shop.name}? Say yes or no.`;
   const cart = DB.getCart();
   startVoiceAssistantPrompt(prompt, "checkout-confirm", {
     shopId: summary.shop.id,
-    amount: summary.total,
+    amount: summary.bill.total,
     cartSnapshot: Object.entries(cart[summary.shop.id])
       .map(([itemId, quantity]) => [itemId, Number(quantity)])
       .sort(([left], [right]) => left.localeCompare(right)),
@@ -561,7 +548,7 @@ async function handleVoicePassword(text, payload = {}) {
         .map(([itemId, quantity]) => [itemId, Number(quantity)])
         .sort(([left], [right]) => left.localeCompare(right))
       : [];
-    if (!summary || summary.total !== Number(payload.amount) ||
+    if (!summary || summary.bill.total !== Number(payload.amount) ||
         JSON.stringify(currentSnapshot) !== JSON.stringify(payload.cartSnapshot)) {
       voiceReply(getLang() === "ta"
         ? "கார்ட் மாறியுள்ளது. மீண்டும் கார்ட்டை சரிபார்க்கவும்."
@@ -569,7 +556,7 @@ async function handleVoicePassword(text, payload = {}) {
       return;
     }
     if (typeof window.payShop === "function") {
-      const checkoutResult = window.payShop(summary.shop.id, summary.total, true);
+      const checkoutResult = window.payShop(summary.shop.id, true);
       stopVoiceAssistantRecognition();
       const message = checkoutResult === "payment_pending"
         ? (getLang() === "ta" ? "கட்டணத் திரையை முடிக்கவும்." : "The payment screen is open. Complete payment there.")
@@ -602,79 +589,18 @@ function handleVoiceRemoveConfirmation(text, payload = {}) {
   voiceReply(getLang() === "ta" ? `${payload.productName} கார்ட்டிலிருந்து நீக்கப்பட்டது.` : `Removed ${payload.productName} from your cart.`, { listenAgain: true });
 }
 
-function handleVoiceStockConfirmation(text, payload = {}) {
+function handleVoiceLogoutConfirmation(text) {
   if (isVoiceNo(text)) {
-    voiceReply(getLang() === "ta" ? "சரி, இருப்பு மாற்றப்படவில்லை." : "Okay, stock was not changed.");
+    voiceReply(getLang() === "ta" ? "சரி, உள்நுழைந்தே இருக்கிறீர்கள்." : "Okay, you are still signed in.");
     return;
   }
   if (!isVoiceYes(text)) {
     const prompt = getLang() === "ta" ? "ஆம் அல்லது இல்லை என்று சொல்லுங்கள்." : "Please say yes or no.";
-    startVoiceAssistantPrompt(prompt, "stock-confirm", payload);
+    startVoiceAssistantPrompt(prompt, "logout-confirm");
     return;
   }
-  const user = DB.getCurrentUser();
-  const shop = user && DB.getShopByOwner(user.mobile);
-  const item = shop && shop.items.find(entry => entry.id === payload.itemId);
-  if (!item) {
-    voiceReply(getLang() === "ta" ? "உங்கள் கடையில் அந்த பொருள் இல்லை." : "That product was not found in your shop.");
-    return;
-  }
-  if (payload.quantity !== null && payload.quantity !== undefined) {
-    item.quantity = Number(payload.quantity);
-  }
-  item.outOfStock = !payload.available || (item.quantity !== null && Number(item.quantity) <= 0);
-  DB.saveShop(shop);
-  if (typeof window.renderItems === "function") window.renderItems();
-  voiceReply(getLang() === "ta" ? "இருப்பு புதுப்பிக்கப்பட்டது." : "Stock updated.", { listenAgain: true });
-}
-
-function getVoiceOwnedProductMatch(text) {
-  const user = typeof DB !== "undefined" && typeof DB.getCurrentUser === "function"
-    ? DB.getCurrentUser()
-    : null;
-  const shop = user && typeof DB.getShopByOwner === "function"
-    ? DB.getShopByOwner(user.mobile)
-    : null;
-  if (!shop) return null;
-  const lower = sanitizeSpeechInput(text).toLocaleLowerCase();
-  return shop.items.find(item => lower.includes(String(item.name || "").toLocaleLowerCase())) || null;
-}
-
-function handleVoiceDeliveryConfirmation(text, payload = {}) {
-  if (isVoiceNo(text)) {
-    voiceReply(getLang() === "ta" ? "சரி, ஆர்டர் நிலை மாற்றப்படவில்லை." : "Okay, the order status was not changed.");
-    return;
-  }
-
-  function handleVoiceLogoutConfirmation(text) {
-    if (isVoiceNo(text)) {
-      voiceReply(getLang() === "ta" ? "சரி, உள்நுழைந்தே இருக்கிறீர்கள்." : "Okay, you are still signed in.");
-      return;
-    }
-    if (!isVoiceYes(text)) {
-      const prompt = getLang() === "ta" ? "ஆம் அல்லது இல்லை என்று சொல்லுங்கள்." : "Please say yes or no.";
-      startVoiceAssistantPrompt(prompt, "logout-confirm");
-      return;
-    }
-    DB.clearSession();
-    navigateVoicePage("index.html");
-  }
-  if (!isVoiceYes(text)) {
-    const prompt = getLang() === "ta" ? "ஆம் அல்லது இல்லை என்று சொல்லுங்கள்." : "Please say yes or no.";
-    startVoiceAssistantPrompt(prompt, "delivery-confirm", payload);
-    return;
-  }
-  const user = DB.getCurrentUser();
-  const shop = user && DB.getShopByOwner(user.mobile);
-  const order = shop && DB.ordersForShop(shop.id).find(entry => entry.id === payload.orderId && entry.status !== "delivered");
-  if (!order) {
-    voiceReply(getLang() === "ta" ? "ஆர்டரை கண்டறிய முடியவில்லை." : "I could not find that order.");
-    return;
-  }
-  const updated = DB.updateOrder(order.id, { status: "delivered" });
-  if (!updated) return;
-  if (typeof window.renderOrders === "function") window.renderOrders();
-  voiceReply(getLang() === "ta" ? "ஆர்டர் வழங்கப்பட்டதாகக் குறிக்கப்பட்டது." : "Order marked as delivered.", { listenAgain: true });
+  DB.clearSession();
+  navigateVoicePage("index.html");
 }
 
 function handleVoiceQuantityLegacy(text, payload = {}) {
@@ -682,7 +608,7 @@ function handleVoiceQuantityLegacy(text, payload = {}) {
   const productName = payload.productName || "";
   if (!qty || qty <= 0) {
     const prompt = getLang() === "ta"
-      ? "எத்தனை கிலோ வேண்டுமா? தயவுசெய்து எண்ணை சொல்லுங்கள்."
+      ? "எத்தனை கிலோ வேண்டும்? தயவுசெய்து எண்ணை சொல்லுங்கள்."
       : "How many kilograms do you want? Please say the quantity.";
     updateVoiceAssistantDisplay(prompt);
     startVoiceAssistantPrompt(prompt, "quantity", payload);
@@ -710,7 +636,10 @@ function handleVoiceQuantityLegacy(text, payload = {}) {
         : `Only ${product.quantity} kg of ${product.name} is available.`);
       return;
     }
-    DB.setCartQty(product.shopId, product.id, qty);
+    if (!DB.setCartQty(product.shopId, product.id, qty)) {
+      voiceReply(t("cart_stock_changed"));
+      return;
+    }
     const cartUrl = "cart.html?voice=checkout";
     navigateVoicePage(cartUrl);
     return;
@@ -728,15 +657,21 @@ function routeVoiceNavigation(text) {
   const lower = clean.toLowerCase();
   const lang = getLang();
 
+  if (/(manage shop|my shop|shop dashboard|farmer dashboard|become seller|become a seller|shop owner|seller registration|i am a farmer|i am a seller|கடை மேலாண்மை|என் கடை|விற்பனையாளராக|கடை உரிமையாளர்|விவசாயியாக)/i.test(lower)) {
+    const response = lang === "ta"
+      ? "இந்த AgroClick இணையதளம் வாடிக்கையாளர்களுக்கானது. விவசாயி மற்றும் கடை மேலாண்மை கருவிகள் இங்கு கிடைக்காது."
+      : "This AgroClick website is for customers. Farmer and shop-management tools are not available here.";
+    updateVoiceAssistantDisplay(response);
+    speakVoiceResponse(response, lang);
+    return true;
+  }
+
   const navMap = [
     { match: /(home|index|main page|முகப்பு|ஹோம்)/i, target: "index.html", en: "Opening the homepage.", ta: "முகப்புப் பக்கத்தை திறக்கிறேன்." },
     { match: /(shop|shops|browse shops|visit shops|market|கடைகள்|சந்தை)/i, target: "shops.html", en: "Opening the shops page.", ta: "கடைகள் பக்கத்தை திறக்கிறேன்." },
     { match: /(cart|checkout|my cart|shopping cart|கார்ட்|செக் அவுட்)/i, target: "cart.html", en: "Opening your cart.", ta: "உங்கள் கார்ட்டை திறக்கிறேன்." },
     { match: /(orders|my orders|order history|ஆர்டர்கள்|எனது ஆர்டர்கள்)/i, target: "my-orders.html", en: "Opening your orders.", ta: "உங்கள் ஆர்டர்களை திறக்கிறேன்." },
     { match: /(login|log in|sign in|உள்நுழை|லாகின்)/i, target: "login.html", en: "Opening login.", ta: "உள்நுழைவை திறக்கிறேன்." },
-    { match: /(sell|seller|shop owner|become seller|farmer|விற்பனை|கடை உரிமையாளர்|விவசாயி)/i, target: "become-shop-owner.html", en: "Opening the seller flow.", ta: "விற்பனையாளருக்கான பக்கத்தை திறக்கிறேன்." },
-    { match: /(premium|upgrade|vip|பிரீமியம்|மேம்படுத்தல்)/i, target: "premium.html", en: "Opening premium options.", ta: "பிரீமியம் விருப்பங்களை திறக்கிறேன்." },
-    { match: /(manage shop|my shop|shop dashboard|கடை மேலாண்மை|என் கடை)/i, target: "manage-shop.html", en: "Opening shop management.", ta: "கடை மேலாண்மை பக்கத்தை திறக்கிறேன்." },
   ];
 
   const match = navMap.find(entry => entry.match.test(lower));
@@ -824,15 +759,15 @@ function parseVoiceIntentLocally(text) {
     return { action: "change_location", location: location.en };
   }
 
-  const product = getVoiceProductMatch(clean) || getVoiceOwnedProductMatch(clean);
-  if (product && /(out of stock|mark.*stock|available|in stock|இருப்பு|கையிருப்பு)/i.test(lower)) {
+  if (/(manage shop|my shop|shop dashboard|farmer dashboard|become seller|become a seller|shop owner|seller registration|i am a farmer|i am a seller|கடை மேலாண்மை|என் கடை|விற்பனையாளராக|கடை உரிமையாளர்|விவசாயியாக)/i.test(lower)) {
     return {
-      action: "manage_stock",
-      product: product.name,
-      available: !/(out of stock|mark.*out|இல்லை|தீர்ந்தது)/i.test(lower),
-      quantity: parseVoiceQuantity(clean),
+      action: "unknown",
+      reply: getLang() === "ta"
+        ? "இந்த AgroClick இணையதளம் வாடிக்கையாளர்களுக்கானது. விவசாயி மற்றும் கடை மேலாண்மை கருவிகள் இங்கு கிடைக்காது."
+        : "This AgroClick website is for customers. Farmer and shop-management tools are not available here.",
     };
   }
+  const product = getVoiceProductMatch(clean);
   if (product && /(remove|delete|take .*out|நீக்கு|அகற்று)/i.test(lower)) {
     return { action: "remove_from_cart", product: product.name };
   }
@@ -848,9 +783,6 @@ function parseVoiceIntentLocally(text) {
   if (product) return { action: "add_to_cart", product: product.name, quantity: parseVoiceQuantity(clean) };
 
   const pages = [
-    { re: /(manage shop|my shop|shop dashboard|கடை மேலாண்மை|என் கடை)/i, page: "manage_shop" },
-    { re: /(become seller|shop owner|seller|farmer|விற்பனையாளர்|விவசாயி)/i, page: "seller" },
-    { re: /(premium|upgrade|பிரீமியம்)/i, page: "premium" },
     { re: /(my orders|orders|history|ஆர்டர்கள்)/i, page: "orders" },
     { re: /(cart|checkout|கார்ட்)/i, page: "cart" },
     { re: /(shop|shops|market|கடைகள்|சந்தை)/i, page: "shops" },
@@ -865,8 +797,7 @@ function validateClientVoiceIntent(value) {
   const actions = new Set([
     "navigate", "search_products", "add_to_cart", "remove_from_cart",
     "set_quantity", "checkout", "show_cart", "show_orders",
-    "change_language", "change_location", "manage_stock", "logout",
-    "mark_delivered", "help", "cancel", "unknown",
+    "change_language", "change_location", "logout", "help", "cancel", "unknown",
   ]);
   if (!value || !actions.has(value.action)) return null;
   return {
@@ -979,7 +910,10 @@ function startVoiceOrder(productName, quantity, selectedProduct = null) {
     navigateVoicePage(`login.html?redirect=${encodeURIComponent("cart.html?voice=resume")}`);
     return;
   }
-  DB.setCartQty(product.shopId, product.id, qty);
+  if (!DB.setCartQty(product.shopId, product.id, qty)) {
+    voiceReply(t("cart_stock_changed"));
+    return;
+  }
   navigateVoicePage(
     "cart.html?voice=checkout",
     getLang() === "ta"
@@ -1026,9 +960,6 @@ function executeVoiceIntent(intent, rawText = "") {
           cart: ["Opening your cart.", "உங்கள் கார்ட்டை திறக்கிறேன்."],
           orders: ["Opening your orders.", "உங்கள் ஆர்டர்களை திறக்கிறேன்."],
           login: ["Opening login.", "உள்நுழைவை திறக்கிறேன்."],
-          seller: ["Opening the seller page.", "விற்பனையாளர் பக்கத்தை திறக்கிறேன்."],
-          manage_shop: ["Opening shop management.", "கடை மேலாண்மையை திறக்கிறேன்."],
-          premium: ["Opening premium options.", "பிரீமியம் விருப்பங்களை திறக்கிறேன்."],
         };
         navigateVoicePage(pageTarget, labels[intent.page][lang === "ta" ? 1 : 0]);
       }
@@ -1112,62 +1043,14 @@ function executeVoiceIntent(intent, rawText = "") {
       voiceReply(lang === "ta" ? `${place.ta} இடமாக அமைக்கப்பட்டது.` : `Location set to ${place.en}.`, { listenAgain: true });
       return;
     }
-    case "manage_stock": {
-      const user = DB.getCurrentUser();
-      const shop = user && DB.getShopByOwner(user.mobile);
-      const product = shop && shop.items.find(item =>
-        item.name.toLocaleLowerCase() === String(intent.product || "").toLocaleLowerCase()
-      );
-      if (!product || typeof intent.available !== "boolean") {
-        voiceReply(lang === "ta" ? "உங்கள் கடையில் அந்த பொருளை கண்டறிய முடியவில்லை." : "I could not find that product in your shop.");
-        return;
-      }
-      startVoiceAssistantPrompt(
-        lang === "ta" ? `${product.name} இருப்பை மாற்றவா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.` : `Change stock availability for ${product.name}? Say yes or no.`,
-        "stock-confirm",
-        { itemId: product.id, available: intent.available, quantity: intent.quantity },
-      );
-      return;
-    }
-    case "mark_delivered": {
-      const user = DB.getCurrentUser();
-      const shop = user && DB.getShopByOwner(user.mobile);
-      if (!shop) {
-        voiceReply(lang === "ta" ? "உங்கள் கடை கணக்கில் உள்நுழையவும்." : "Log in to your shop-owner account first.");
-        return;
-      }
-      let orders = DB.ordersForShop(shop.id).filter(order => order.status !== "delivered");
-      if (intent.product) {
-        const query = intent.product.toLocaleLowerCase();
-        orders = orders.filter(order =>
-          order.customerName.toLocaleLowerCase().includes(query) ||
-          order.items.some(item => item.name.toLocaleLowerCase().includes(query))
-        );
-      }
-      if (orders.length !== 1) {
-        voiceReply(lang === "ta"
-          ? "எந்த நிலுவை ஆர்டரை வழங்கியதாகக் குறிக்க வேண்டும் என்பதை தெளிவாகச் சொல்லுங்கள்."
-          : "I found more than one pending order. Please specify the customer or product.");
-        return;
-      }
-      const order = orders[0];
-      startVoiceAssistantPrompt(
-        lang === "ta"
-          ? `${order.customerName} அவர்களின் ஆர்டரை வழங்கியதாகக் குறிக்கவா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.`
-          : `Mark ${order.customerName}'s order as delivered? Say yes or no.`,
-        "delivery-confirm",
-        { orderId: order.id },
-      );
-      return;
-    }
     case "cancel":
       stopVoiceAssistantRecognition();
       voiceReply(lang === "ta" ? "சரி, ரத்து செய்துவிட்டேன்." : "Okay, cancelled.");
       return;
     case "help":
       voiceReply(lang === "ta"
-        ? "கடைகளைத் திறக்க, பொருளைத் தேட அல்லது ஆர்டர் செய்ய, கார்ட் மற்றும் ஆர்டர்களைப் பார்க்க, இடம் அல்லது மொழியை மாற்ற, உங்கள் கடை இருப்பை நிர்வகிக்க என்னிடம் சொல்லுங்கள்."
-        : "Ask me to open any page, find or order a product, manage your cart, review orders, change your town or language, or update your shop stock.", { listenAgain: true });
+        ? "கடைகளைத் திறக்க, பொருளைத் தேட அல்லது ஆர்டர் செய்ய, கார்ட் மற்றும் ஆர்டர்களைப் பார்க்க, இடம் அல்லது மொழியை மாற்ற என்னிடம் சொல்லுங்கள்."
+        : "Ask me to open a page, find or order a product, manage your cart, review orders, or change your town or language.", { listenAgain: true });
       return;
     default:
       voiceReply(intent.reply || (lang === "ta"
@@ -1299,7 +1182,10 @@ window.consumePendingVoiceOrder = function() {
     voiceReply(getLang() === "ta" ? "உள்நுழைவுக்குப் பிறகு அந்த பொருள் அல்லது அளவு கிடைக்கவில்லை." : "That product or quantity is no longer available.");
     return false;
   }
-  DB.setCartQty(product.shopId, product.id, quantity);
+  if (!DB.setCartQty(product.shopId, product.id, quantity)) {
+    voiceReply(t("cart_stock_changed"));
+    return false;
+  }
   if (typeof window.renderCart === "function") window.renderCart();
   updateVoiceAssistantDisplay(getLang() === "ta"
     ? `${product.name} ${quantity} கிலோ கார்ட்டில் சேர்க்கப்பட்டது`
@@ -1744,7 +1630,7 @@ function speakChatMessage(text, language, button) {
    ========================================================= */
 const QUICK_TOPICS = [
   { key: "chat_q1", en: "How do I order?", ta: "நான் எப்படி ஆர்டர் செய்வது?", keywords: ["order"] },
-  { key: "chat_q2", en: "How do I become a seller?", ta: "நான் எப்படி விற்பனையாளராக ஆகலாம்?", keywords: ["seller"] },
+  { key: "chat_q2", en: "How do I check my orders?", ta: "எனது ஆர்டர்களை எப்படிப் பார்ப்பது?", keywords: ["my orders"] },
   { key: "chat_q3", en: "Payment options", ta: "கட்டண விருப்பங்கள்", keywords: ["payment"] },
   { key: "chat_q4", en: "Delivery info", ta: "டெலிவரி தகவல்", keywords: ["delivery"] },
 ];
@@ -1807,9 +1693,9 @@ function getLocalReply(text, products = []) {
   // Default fallback
   const lang = getLang();
   if (lang === 'ta') {
-    return "நான் AgroClick உதவி பாட். ஆர்டர், விற்பனை, கட்டணம், டெலிவரி, இருப்பிடம், கணக்கு போன்ற தலைப்புகளைப் பற்றி கேள்வி கேட்கலாம். மேலே உள்ள பொத்தான்களை முயற்சிக்கவும்!";
+    return "நான் AgroClick உதவி பாட். பொருட்களைப் பார்ப்பது, ஆர்டர், கட்டணம், டெலிவரி, இருப்பிடம் மற்றும் கணக்கு பற்றி கேட்கலாம். மேலே உள்ள பொத்தான்களை முயற்சிக்கவும்!";
   }
-  return "I can help you with ordering, selling, payments, delivery, shop location, and account questions. Try one of the quick buttons above, or type your question!";
+  return "I can help you browse products, order, understand payments, track delivery, choose a location, and manage your customer account. Try one of the quick buttons above, or type your question!";
 }
 
 /* =========================================================

@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="AgroClick — Buy fresh farm produce directly from Tamil Nadu farmers. Vegetables, fruits, rice and spices with no middlemen.">
+<meta name="description" content="AgroClick — Browse and order fresh farm produce from shops across Tamil Nadu.">
 <meta name="theme-color" content="#2C4D26">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -24,7 +24,6 @@
       <p class="lede" data-i18n="hero_lede">Buy vegetables, fruits, rice and spices directly from farmers near you.</p>
       <div class="hero-ctas">
         <a href="shops.html" class="btn btn-primary" data-i18n="btn_visit_shops">Visit Shops</a>
-        <button class="btn btn-secondary" id="becomeOwnerBtn" data-i18n="btn_become_owner">Become a Shop Owner</button>
       </div>
     </div>
   </section>
@@ -45,8 +44,8 @@
       </div>
       <div class="how-step">
         <div class="num">03</div>
-        <h3 data-i18n="how3_t">Support a local farmer</h3>
-        <p data-i18n="how3_d">Your payment goes straight to the farmer who grew it.</p>
+        <h3 data-i18n="how3_t">Track your order</h3>
+        <p data-i18n="how3_d">Review your order details and status from your account.</p>
       </div>
     </div>
   </section>
@@ -62,10 +61,6 @@
 <script>
   document.addEventListener("DOMContentLoaded", ()=>{
     document.getElementById("heroStrip").innerHTML = harvestStripSVG();
-    document.getElementById("becomeOwnerBtn").addEventListener("click", ()=>{
-      const user = DB.getCurrentUser();
-      location.href = user ? "become-shop-owner.html" : "login.html?redirect=become-shop-owner.html";
-    });
   });
 </script>
 </body>

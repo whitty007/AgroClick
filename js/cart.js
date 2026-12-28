@@ -39,14 +39,9 @@ function renderCart(){
   empty.style.display = "none";
 
   mount.innerHTML = shopIds.map(shopId=>{
-    const shop = DB.getShop(shopId);
-    if(!shop) return "";
-    const lines = Object.entries(cart[shopId]).map(([itemId, qty])=>{
-      const item = shop.items.find(i=>i.id===itemId);
-      if(!item) return null;
-      return { item, qty };
-    }).filter(Boolean);
-    const subtotal = lines.reduce((sum,l)=>sum + l.item.price*l.qty, 0);
+    const summary = getShopCheckoutSummary(shopId);
+    if(!summary || !summary.lines.length) return "";
+    const { shop, lines, bill } = summary;
 
     return `
     <div class="cart-shop-group">
@@ -54,21 +49,49 @@ function renderCart(){
       ${lines.map(l=>`
         <div class="cart-line">
           <img src="${l.item.image}" alt="">
-          <div class="name">${escapeHtml(l.item.name)}<div class="muted" style="font-size:.78rem;">₹${l.item.price}${t('per_kg')}</div></div>
+          <div class="name">${escapeHtml(l.item.name)}<div class="muted" style="font-size:.78rem;">₹${formatRupees(l.item.price)}${t('per_kg')}</div></div>
           <div class="qty-stepper">
             <button onclick="changeQty('${shopId}','${l.item.id}', -1)">−</button>
             <span>${l.qty}</span>
             <button ${l.item.outOfStock || (hasKnownItemQuantity(l.item) && Number(l.qty) >= Number(l.item.quantity)) ? "disabled" : ""} onclick="changeQty('${shopId}','${l.item.id}', 1)">+</button>
           </div>
-          <div class="lineprice">₹${l.item.price*l.qty}</div>
+          <div class="lineprice">₹${formatRupees(l.item.price*l.qty)}</div>
         </div>`).join("")}
       <div class="cart-summary-row">
-        <span>${t('subtotal')}</span>
-        <span>₹${subtotal}</span>
+        <span>${t('product_total')}</span>
+        <span>₹${formatRupees(bill.productTotal)}</span>
       </div>
-      <button class="btn btn-primary btn-block mt-2" onclick="payShop('${shopId}', ${subtotal})">${t('btn_pay_order')}</button>
+      <div class="cart-fee-row">
+        <span>${t('convenience_fee')}</span>
+        <span>₹${formatRupees(bill.convenienceFee)}</span>
+      </div>
+      <div class="cart-fee-row">
+        <span>${t('delivery_partner_fee')}</span>
+        <span>₹${formatRupees(bill.deliveryPartnerFee)}</span>
+      </div>
+      <div class="cart-summary-row cart-grand-total">
+        <span>${t('order_total')}</span>
+        <span>₹${formatRupees(bill.total)}</span>
+      </div>
+      <button class="btn btn-primary btn-block mt-2" onclick="payShop('${shopId}')">${t('btn_pay_order')}</button>
     </div>`;
   }).join("");
+}
+
+function getShopCheckoutSummary(shopId){
+  const shop = DB.getShop(shopId);
+  const shopCart = DB.getCart()[shopId];
+  if(!shop || !shopCart) return null;
+  const lines = Object.entries(shopCart).map(([itemId, quantity])=>{
+    const item = shop.items.find(entry=>entry.id===itemId);
+    return item ? { item, qty:Number(quantity) } : null;
+  }).filter(Boolean);
+  const subtotal = lines.reduce((sum, line)=>sum + Number(line.item.price)*line.qty, 0);
+  return { shop, lines, bill:calculateOrderBill(subtotal) };
+}
+
+function formatRupees(amount){
+  return Number(amount).toFixed(2);
 }
 
 function changeQty(shopId, itemId, delta){
@@ -80,26 +103,35 @@ function changeQty(shopId, itemId, delta){
     toast(t('out_of_stock'), "warning");
     return;
   }
-  DB.setCartQty(shopId, itemId, current + delta);
+  if(!DB.setCartQty(shopId, itemId, current + delta)){
+    toast(t('cart_stock_changed'), "warning");
+    return;
+  }
   renderCart();
 }
 
-function payShop(shopId, amount, voiceConfirmed = false){
+function payShop(shopId, voiceConfirmed = false){
   const user = requireLogin("cart.html");
   if(!user) return false;
-  if(amount <= 0) return false;
 
-  const shop = DB.getShop(shopId);
+  if(getShopCartStockIssue(shopId)){
+    toast(t('cart_stock_changed'), "warning");
+    renderCart();
+    return false;
+  }
+  const summary = getShopCheckoutSummary(shopId);
+  if(!summary || !summary.lines.length || summary.bill.productTotal <= 0) return false;
+  const { shop, bill } = summary;
   if(RAZORPAY_KEY_ID && window.Razorpay){
     try {
       const options = {
         key: RAZORPAY_KEY_ID,
-        amount: Math.round(amount * 100),
+        amount: Math.round(bill.total * 100),
         currency: "INR",
         name: "AgroClick",
         description: shop.name,
         handler: function(response){
-          completeOrder(shopId, amount);
+          completeOrder(shopId, bill);
         },
         prefill: { contact: user.mobile, name: user.name },
         theme: { color: "#3F6B35" },
@@ -116,24 +148,19 @@ function payShop(shopId, amount, voiceConfirmed = false){
     }
   }else{
     const label = getLang()==='ta'
-      ? `₹${amount} செலுத்தி ஆர்டர் செய்யவா?`
-      : `Pay ₹${amount} and place this order?`;
-    if(voiceConfirmed) return completeOrder(shopId, amount, true);
-    if(confirm(label)) return completeOrder(shopId, amount);
+      ? `பொருட்களின் தொகை ₹${formatRupees(bill.productTotal)}. வசதிக் கட்டணம் ₹${formatRupees(bill.convenienceFee)}. டெலிவரி கூட்டாளர் கட்டணம் ₹${formatRupees(bill.deliveryPartnerFee)}. மொத்தம் ₹${formatRupees(bill.total)}. ஆர்டர் செய்யவா?`
+      : `Products: ₹${formatRupees(bill.productTotal)}\nConvenience fee: ₹${formatRupees(bill.convenienceFee)}\nDelivery partner fee: ₹${formatRupees(bill.deliveryPartnerFee)}\nTotal: ₹${formatRupees(bill.total)}\n\nPlace this order?`;
+    if(voiceConfirmed) return completeOrder(shopId, bill, true);
+    if(confirm(label)) return completeOrder(shopId, bill);
   }
   return false;
 }
 
-function completeOrder(shopId, amount, voiceConfirmed = false){
+function completeOrder(shopId, bill, voiceConfirmed = false){
   const user = DB.getCurrentUser();
   const shop = DB.getShop(shopId);
   const cart = DB.getCart()[shopId] || {};
-  const exceedsStock = Object.entries(cart).some(([itemId, qty])=>{
-    const item = shop && shop.items.find(entry=>entry.id===itemId);
-    return !item || item.outOfStock ||
-      (hasKnownItemQuantity(item) && Number(qty) > Number(item.quantity));
-  });
-  if(exceedsStock){
+  if(getShopCartStockIssue(shopId)){
     toast(t('cart_stock_changed'), "warning");
     renderCart();
     return false;
@@ -149,7 +176,11 @@ function completeOrder(shopId, amount, voiceConfirmed = false){
     shopName: shop.name,
     customerMobile: user.mobile,
     customerName: user.name,
-    items, total: amount,
+    items,
+    productTotal: bill.productTotal,
+    convenienceFee: bill.convenienceFee,
+    deliveryPartnerFee: bill.deliveryPartnerFee,
+    total: bill.total,
     status: "placed",
     date: Date.now(),
   };
