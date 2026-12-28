@@ -129,7 +129,12 @@ function renderFooter(){
     <footer>
       <div class="container">
         <div><strong data-i18n="brand">AgroClick</strong> — Farm to Home, Tamil Nadu</div>
-        <div>© ${new Date().getFullYear()} AgroClick. All rights reserved.</div>
+        <div class="footer-credit">
+          <span>© ${new Date().getFullYear()} AgroClick.</span>
+          <a class="portfolio-link" href="https://rohith-s-portfolio-kc39rf3wy-inno-crew.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="View Rohith S's portfolio">
+            View Rohith S's Portfolio
+          </a>
+        </div>
       </div>
     </footer>`;
 }

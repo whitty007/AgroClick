@@ -753,6 +753,23 @@ footer .container{
 }
 footer strong{ color:var(--white); }
 footer .muted{ color:#7A756D; }
+.footer-credit{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.portfolio-link{
+  color:var(--turmeric);
+  font-weight:600;
+  padding-bottom:1px;
+  border-bottom:1px solid transparent;
+  transition:color 0.2s, border-color 0.2s;
+}
+.portfolio-link:hover{
+  color:var(--white);
+  border-bottom-color:var(--turmeric);
+}
 
 /* =========== UTILS =========== */
 .center{ text-align:center; }
