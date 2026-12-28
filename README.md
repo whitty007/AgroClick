@@ -98,6 +98,10 @@ npm run dev
 
 Open **`http://localhost:3000`** in your browser!
 
+### Deploy to Vercel
+
+Import the GitHub repository into Vercel and use the repository root with the **Express** framework preset. Leave the build command and output directory at their defaults. Configure production environment variables in Vercel, including a valid `DATABASE_URL` for persistent PostgreSQL storage. The root `server.js` entry adapts the existing Express app for Vercel while `npm start` continues to run the local server.
+
 Run the focused product-search tests with:
 
 ```powershell

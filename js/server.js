@@ -1103,16 +1103,20 @@ app.get("*", (req, res) => {
   }
 });
 
-const server = app.listen(PORT, () => {
-  console.log(`AgroClick server running on http://localhost:${PORT}`);
-});
+export default app;
 
-server.on("error", (err) => {
-  if (err.code === "EADDRINUSE") {
-    console.error(`\n[AgroClick Server Error] Port ${PORT} is already in use by another process.`);
-    console.error(`Please stop the existing process or set PORT=<number> in .env\n`);
-    process.exit(1);
-  } else {
-    console.error("[AgroClick Server Error]:", err.message);
-  }
-});
+if (!process.env.VERCEL) {
+  const server = app.listen(PORT, () => {
+    console.log(`AgroClick server running on http://localhost:${PORT}`);
+  });
+
+  server.on("error", (err) => {
+    if (err.code === "EADDRINUSE") {
+      console.error(`\n[AgroClick Server Error] Port ${PORT} is already in use by another process.`);
+      console.error(`Please stop the existing process or set PORT=<number> in .env\n`);
+      process.exit(1);
+    } else {
+      console.error("[AgroClick Server Error]:", err.message);
+    }
+  });
+}
